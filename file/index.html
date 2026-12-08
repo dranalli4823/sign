@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>David Ranalli: Secure File</title>
+<style>
+body{font-family:Georgia,serif;background:#f4f2ee;color:#222;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
+.box{max-width:420px;width:100%;text-align:center;padding:28px}
+h1{font-size:22px;font-weight:normal;margin:0 0 8px}
+p{font-size:16px;line-height:1.5;margin:8px 0}
+input{font:inherit;font-size:17px;width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbb;border-radius:6px;margin:14px 0 10px;text-align:center}
+button,a.btn{font:inherit;font-size:17px;display:inline-block;padding:11px 22px;border:0;border-radius:6px;background:#222;color:#fff;cursor:pointer;text-decoration:none;margin:6px}
+button:disabled{opacity:.5}
+.err{color:#a3271f}
+.small{font-size:13px;color:#666}
+</style>
+</head><body><div class="box" id="box">
+<h1>Secure file from David Ranalli</h1>
+<p>Enter the password from David's email.</p>
+<form id="f"><input id="pw" type="password" autocomplete="off" autofocus placeholder="Password">
+<button id="go" type="submit">Open</button></form>
+<p id="msg"></p>
+</div>
+<script>
+(function () {
+  // DR Vault page. Holds no data: it trades the password for a 2-minute link to the one file
+  // this token opens. Function source: ~/BookingHQ/integrations/vault/supabase/vault/index.ts
+  var FN = "https://gtgozdjfnwmnapuyndqd.supabase.co/functions/v1/vault/r/";
+  var t = new URLSearchParams(location.search).get("t") || "";
+  var msg = document.getElementById("msg"), box = document.getElementById("box");
+  function when(iso) {
+    var d = new Date(iso);
+    return d.toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(t)) { box.innerHTML = "<p>This link is not complete. Please use the link from David's email.</p>"; return; }
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var go = document.getElementById("go"); go.disabled = true; msg.className = ""; msg.textContent = "Checking...";
+    fetch(FN + t, { method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: document.getElementById("pw").value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        go.disabled = false;
+        if (!j.url) { msg.className = "err"; msg.textContent = j.error || "Could not open the file."; return; }
+        box.innerHTML = "";
+        var h = document.createElement("h1"); h.textContent = j.name || "File"; box.appendChild(h);
+        var row = document.createElement("p");
+        var v = document.createElement("a"); v.className = "btn"; v.target = "_blank"; v.rel = "noopener"; v.href = j.url; v.textContent = "View";
+        var d = document.createElement("a"); d.className = "btn"; d.href = j.download; d.textContent = "Download";
+        row.appendChild(v); row.appendChild(d); box.appendChild(row);
+        var s = document.createElement("p"); s.className = "small";
+        s.textContent = "These buttons work for 2 minutes. Reload the page and enter the password again for a fresh pair. This link stops working " + when(j.expires_at) + ".";
+        box.appendChild(s);
+      })
+      .catch(function () { go.disabled = false; msg.className = "err"; msg.textContent = "Could not reach the server. Please try again, or email david@davidranalli.com."; });
+  });
+})();
+</script></body></html>
