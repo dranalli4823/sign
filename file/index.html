@@ -47,10 +47,9 @@ button:disabled{opacity:.5}
         var h = document.createElement("h1"); h.textContent = j.name || "File"; box.appendChild(h);
         var row = document.createElement("p");
         var v = document.createElement("a"); v.className = "btn"; v.target = "_blank"; v.rel = "noopener"; v.href = j.url; v.textContent = "View";
-        var d = document.createElement("a"); d.className = "btn"; d.href = j.download; d.textContent = "Download";
-        row.appendChild(v); row.appendChild(d); box.appendChild(row);
+        row.appendChild(v); box.appendChild(row);
         var s = document.createElement("p"); s.className = "small";
-        s.textContent = "These buttons work for 2 minutes. Reload the page and enter the password again for a fresh pair. This link stops working " + when(j.expires_at) + ".";
+        s.textContent = "This button works for 2 minutes. Reload the page and enter the password again for a fresh one. This link stops working " + when(j.expires_at) + ".";
         box.appendChild(s);
       })
       .catch(function () { go.disabled = false; msg.className = "err"; msg.textContent = "Could not reach the server. Please try again, or email david@davidranalli.com."; });
